@@ -1,0 +1,651 @@
+<!doctype html>
+<html lang="bn">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Henna By Emona — মেহেদি অর্ডার ক্যালকুলেটর</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Noto+Serif+Bengali:wght@400;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg: #f4f7f2;
+        --card: #ffffff;
+        --primary: #1f5c3a;
+        --primary-dark: #154229;
+        --accent: #b87b1e;
+        --text: #1c241e;
+        --muted: #5a685e;
+        --border: #dce5dc;
+        --soft: #eef5ef;
+        --success: #1b6b3a;
+        --warn-bg: #fff4e5;
+        --warn-border: #f0b464;
+        --warn-text: #8a4b08;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        padding: 16px;
+        background: var(--bg);
+        color: var(--text);
+        font-family: "Noto Serif Bengali", sans-serif;
+      }
+
+      .container {
+        max-width: 780px;
+        margin: 0 auto;
+      }
+
+      .card {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: 20px;
+        box-shadow: 0 8px 24px rgba(21, 66, 41, 0.06);
+      }
+
+      .site-header {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        width: 100%;
+        margin-bottom: 18px;
+        padding-bottom: 14px;
+        border-bottom: 1px solid var(--border);
+      }
+
+      .site-header h1 {
+        margin: 0 auto 6px;
+        font-size: 1.5rem;
+        color: var(--primary-dark);
+        text-align: center;
+        float: none;
+      }
+
+      .sub {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 2px;
+        text-align: center;
+        line-height: 1.45;
+        color: var(--muted);
+        font-size: 0.95rem;
+        width: 100%;
+      }
+
+      .offer-banner {
+        background: var(--soft);
+        border: 1px solid #c8decb;
+        border-radius: 12px;
+        padding: 12px 14px;
+        font-size: 0.92rem;
+        line-height: 1.6;
+        margin-bottom: 16px;
+      }
+
+      .offer-badge {
+        display: inline-block;
+        margin-top: 6px;
+        padding: 4px 10px;
+        border-radius: 999px;
+        font-size: 0.85rem;
+        font-weight: 700;
+        background: #e2e8e3;
+        color: var(--text);
+      }
+
+      .offer-badge.active {
+        background: #d8f3e2;
+        color: var(--success);
+      }
+
+      .table-wrap {
+        width: 100%;
+        overflow-x: auto;
+        border: 1px solid var(--border);
+        border-radius: 12px;
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        table-layout: fixed;
+        min-width: 460px;
+      }
+
+      th,
+      td {
+        padding: 10px 8px;
+        border-bottom: 1px solid var(--border);
+        vertical-align: middle;
+      }
+
+      th {
+        background: var(--primary);
+        color: #fff;
+        font-size: 0.88rem;
+        font-weight: 600;
+        text-align: left;
+      }
+
+      th.num,
+      td.num {
+        text-align: right;
+        white-space: nowrap;
+      }
+
+      tbody tr:last-child td {
+        border-bottom: none;
+      }
+
+      select,
+      input[type="number"] {
+        width: 100%;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 8px;
+        font-family: inherit;
+        font-size: 0.9rem;
+        background: #fff;
+        color: var(--text);
+      }
+
+      td input[type="number"] {
+        min-width: 72px;
+        text-align: center;
+      }
+
+      .actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 14px;
+      }
+
+      button {
+        border: none;
+        border-radius: 10px;
+        padding: 10px 14px;
+        font-family: inherit;
+        font-size: 0.92rem;
+        font-weight: 600;
+        cursor: pointer;
+      }
+
+      .btn-add {
+        background: var(--soft);
+        color: var(--primary-dark);
+        border: 1px solid #b8d3be;
+      }
+
+      .btn-copy {
+        background: var(--primary);
+        color: #fff;
+        flex: 1;
+        min-width: 180px;
+      }
+
+      .btn-clear {
+        background: #f5f5f5;
+        color: #444;
+        border: 1px solid #ddd;
+      }
+
+      .summary {
+        margin-top: 18px;
+        background: #fafcf9;
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 14px;
+      }
+
+      .summary-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        padding: 6px 0;
+        font-size: 0.96rem;
+      }
+
+      .summary-row.total {
+        border-top: 1px dashed var(--border);
+        margin-top: 6px;
+        padding-top: 10px;
+        font-size: 1.12rem;
+        font-weight: 700;
+        color: var(--primary-dark);
+      }
+
+      .delivery-input-wrap {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+
+      .delivery-input-wrap input {
+        width: 96px;
+        text-align: right;
+        padding: 6px 8px;
+      }
+
+      .note {
+        margin-top: 12px;
+        font-size: 0.85rem;
+        color: var(--muted);
+        line-height: 1.5;
+      }
+
+      .toast {
+        margin-top: 12px;
+        padding: 0 12px;
+        border-radius: 10px;
+        font-size: 0.9rem;
+        font-weight: 600;
+        min-height: 0;
+        opacity: 0;
+        text-align: center;
+        transition: opacity 0.2s ease;
+      }
+
+      .toast.show {
+        padding: 10px 12px;
+        min-height: 38px;
+        opacity: 1;
+      }
+
+      .toast.success {
+        background: #d8f3e2;
+        border: 1px solid #9bd6b2;
+        color: var(--success);
+      }
+
+      .toast.warn {
+        background: var(--warn-bg);
+        border: 1px solid var(--warn-border);
+        color: var(--warn-text);
+      }
+
+      .site-footer {
+        margin-top: 18px;
+        padding-top: 14px;
+        border-top: 1px solid var(--border);
+        text-align: center;
+        font-size: 0.86rem;
+        color: var(--muted);
+        line-height: 1.65;
+      }
+
+      .site-footer strong {
+        color: var(--primary-dark);
+      }
+
+      .footer-links {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 8px 14px;
+        margin-top: 6px;
+      }
+
+      .footer-links a {
+        color: var(--primary);
+        text-decoration: none;
+        font-weight: 600;
+      }
+
+      .footer-links a:hover {
+        text-decoration: underline;
+      }
+
+      @media (max-width: 480px) {
+        body {
+          padding: 10px;
+        }
+
+        .card {
+          padding: 14px;
+        }
+
+        .site-header h1 {
+          font-size: 1.25rem;
+        }
+
+        .sub {
+          font-size: 0.86rem;
+        }
+
+        td input[type="number"] {
+          min-width: 68px;
+          padding: 6px 4px;
+          font-size: 12.5px;
+        }
+
+        td input[type="number"]::placeholder {
+          font-size: 11px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <div class="card">
+        <header class="site-header">
+          <h1>🌿 Henna By Emona — মেহেদি ক্যালকুলেটর</h1>
+          <div class="sub">
+            <span
+              >100% Halal Organic &amp; Nail Henna • I love to do henna
+              art.</span
+            >
+            <span>অর্ডার / WhatsApp: 01934552551</span>
+          </div>
+        </header>
+
+        <div class="offer-banner">
+          <div>
+            <strong>🎁 বিশেষ অফার:</strong> ৩টি নিলে ডেলিভারি চার্জ ফ্রি | ৫ বা
+            তার অধিক নিলে ডেলিভারি চার্জ ফ্রি + ১টি মেহেদী ফ্রি!
+          </div>
+          <div id="offerStatus" class="offer-badge">
+            বর্তমান স্ট্যাটাস: ০টি আইটেম (অফার চালু হয়নি)
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <colgroup>
+              <col style="width: 44%" />
+              <col style="width: 20%" />
+              <col style="width: 17%" />
+              <col style="width: 19%" />
+            </colgroup>
+            <thead>
+              <tr>
+                <th>পণ্য</th>
+                <th>পরিমাণ</th>
+                <th class="num">দর</th>
+                <th class="num">মোট</th>
+              </tr>
+            </thead>
+            <tbody id="rows"></tbody>
+          </table>
+        </div>
+
+        <div class="actions">
+          <button type="button" class="btn-add" onclick="addRow()">
+            + আরেকটি পণ্য যোগ করুন
+          </button>
+          <button type="button" class="btn-clear" onclick="resetAll()">
+            রিসেট
+          </button>
+          <button type="button" class="btn-copy" onclick="copyBill()">
+            📋 Copy Bill (WhatsApp)
+          </button>
+        </div>
+
+        <div class="summary">
+          <div class="summary-row">
+            <span>মোট পণ্য সংখ্যা:</span>
+            <strong id="totalQty">0 টি</strong>
+          </div>
+          <div class="summary-row">
+            <span>সাবটোটাল:</span>
+            <strong id="subtotal">৳0</strong>
+          </div>
+          <div class="summary-row">
+            <span>ডেলিভারি চার্জ:</span>
+            <div class="delivery-input-wrap">
+              <input
+                type="number"
+                id="deliveryInput"
+                min="0"
+                value="60"
+                oninput="recalc()"
+              />
+              <span id="deliveryTag">৳60</span>
+            </div>
+          </div>
+          <div class="summary-row">
+            <span>ফ্রি আইটেম অফার:</span>
+            <strong id="freeItemText">নেই</strong>
+          </div>
+          <div class="summary-row total">
+            <span>সর্বমোট বিল:</span>
+            <span id="grandTotal">৳0</span>
+          </div>
+          <div class="note">
+            • ৩টি বা তার বেশি পণ্যে ডেলিভারি চার্জ অটোমেটিক ফ্রি (৳0) হবে।<br />
+            • ৫টি বা তার বেশি পণ্যে ডেলিভারি চার্জ ফ্রি + ১টি মেহেদী ফ্রি যোগ
+            হবে।
+          </div>
+        </div>
+
+        <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+        <footer class="site-footer">
+          <div>Developed by <strong>ROKY18</strong> — MERN Stack Developer</div>
+          <div class="footer-links">
+            <a
+              href="https://roky18.github.io/Protfolieo/"
+              target="_blank"
+              rel="noopener"
+              >Portfolio</a
+            >
+            <a href="https://github.com/roky18" target="_blank" rel="noopener"
+              >GitHub</a
+            >
+            <a
+              href="https://linkedin.com/in/roky18"
+              target="_blank"
+              rel="noopener"
+              >LinkedIn</a
+            >
+            <a
+              href="https://facebook.com/rokymax626"
+              target="_blank"
+              rel="noopener"
+              >Facebook</a
+            >
+            <a href="mailto:roky18bd@gmail.com">Email</a>
+            <a href="tel:+8801727020930">+8801727020930</a>
+          </div>
+        </footer>
+      </div>
+    </div>
+
+    <script>
+      const PRODUCTS = [
+        { id: "hand", name: "হাতের মেহেদী", price: 130 },
+        { id: "nail", name: "নখের মেহেদী", price: 110 },
+        {
+          id: "hair_color",
+          name: "চুলের মেহেদী (কালার হবে) ১০০ গ্রাম",
+          price: 250,
+        },
+        {
+          id: "hair_plain",
+          name: "চুলের মেহেদী (কালার হবে না) ১০০ গ্রাম",
+          price: 200,
+        },
+      ];
+
+      const rowsEl = document.getElementById("rows");
+
+      function buildOptions(selectedValue = "") {
+        let html = `<option value="">নির্বাচন করুন</option>`;
+        for (const p of PRODUCTS) {
+          const selected = p.id === selectedValue ? "selected" : "";
+          html += `<option value="${p.id}" ${selected}>${p.name} — ৳${p.price}</option>`;
+        }
+        return html;
+      }
+
+      function addRow(productId = "", qty = "") {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+        <td><select onchange="recalc()">${buildOptions(productId)}</select></td>
+        <td><input type="number" min="1" placeholder="পরিমাণ" aria-label="পরিমাণ" value="${qty}" oninput="recalc()" /></td>
+        <td class="num unit">৳0</td>
+        <td class="num line">৳0</td>
+      `;
+        rowsEl.appendChild(tr);
+        recalc();
+      }
+
+      function formatTk(num) {
+        return "৳" + Number(num || 0).toLocaleString("en-IN");
+      }
+
+      function recalc() {
+        let totalQty = 0;
+        let subtotal = 0;
+        const items = [];
+
+        for (const tr of rowsEl.querySelectorAll("tr")) {
+          const select = tr.querySelector("select");
+          const qtyInput = tr.querySelector('input[type="number"]');
+          const unitEl = tr.querySelector(".unit");
+          const lineEl = tr.querySelector(".line");
+
+          const product = PRODUCTS.find((p) => p.id === select.value);
+          const qty = Math.max(0, parseInt(qtyInput.value, 10) || 0);
+
+          if (product && qty > 0) {
+            const lineTotal = product.price * qty;
+            totalQty += qty;
+            subtotal += lineTotal;
+            unitEl.textContent = formatTk(product.price);
+            lineEl.textContent = formatTk(lineTotal);
+            items.push({
+              name: product.name,
+              qty,
+              price: product.price,
+              lineTotal,
+            });
+          } else if (product) {
+            unitEl.textContent = formatTk(product.price);
+            lineEl.textContent = "৳0";
+          } else {
+            unitEl.textContent = "৳0";
+            lineEl.textContent = "৳0";
+          }
+        }
+
+        const deliveryInput = document.getElementById("deliveryInput");
+        const rawDelivery = Math.max(0, parseInt(deliveryInput.value, 10) || 0);
+
+        let deliveryCharge = rawDelivery;
+        let freeItemText = "নেই";
+        let statusText = `বর্তমান স্ট্যাটাস: ${totalQty}টি আইটেম`;
+        let isOfferActive = false;
+
+        if (totalQty >= 5) {
+          deliveryCharge = 0;
+          freeItemText = "১টি মেহেদী ফ্রি 🎁";
+          statusText = `🎉 অফার চালু: ${totalQty}টি আইটেম — ডেলিভারি ফ্রি + ১টি মেহেদী ফ্রি!`;
+          isOfferActive = true;
+        } else if (totalQty >= 3) {
+          deliveryCharge = 0;
+          freeItemText = "নেই (৫টিতে ১টি মেহেদী ফ্রি)";
+          statusText = `✨ অফার চালু: ${totalQty}টি আইটেম — ডেলিভারি চার্জ ফ্রি!`;
+          isOfferActive = true;
+        } else {
+          statusText = `বর্তমান স্ট্যাটাস: ${totalQty}টি আইটেম (৩টিতে ডেলিভারি ফ্রি)`;
+        }
+
+        const offerBadge = document.getElementById("offerStatus");
+        offerBadge.textContent = statusText;
+        offerBadge.classList.toggle("active", isOfferActive);
+
+        document.getElementById("totalQty").textContent = `${totalQty} টি`;
+        document.getElementById("subtotal").textContent = formatTk(subtotal);
+        document.getElementById("deliveryTag").textContent =
+          totalQty >= 3 ? "ফ্রি (৳0)" : formatTk(deliveryCharge);
+        document.getElementById("freeItemText").textContent = freeItemText;
+        document.getElementById("grandTotal").textContent = formatTk(
+          subtotal + deliveryCharge,
+        );
+
+        window.__latestBill = {
+          items,
+          totalQty,
+          subtotal,
+          deliveryCharge,
+          freeItemText,
+          grandTotal: subtotal + deliveryCharge,
+        };
+      }
+
+      function resetAll() {
+        rowsEl.innerHTML = "";
+        document.getElementById("deliveryInput").value = 60;
+        addRow();
+        addRow();
+        showToast("রিসেট সম্পন্ন হয়েছে।", "success");
+      }
+
+      function showToast(msg, type = "success") {
+        const toast = document.getElementById("toast");
+        toast.textContent = msg;
+        toast.className = `toast show ${type}`;
+        clearTimeout(window.__toastTimer);
+        window.__toastTimer = setTimeout(() => {
+          toast.textContent = "";
+          toast.className = "toast";
+        }, 3000);
+      }
+
+      async function copyBill() {
+        recalc();
+        const b = window.__latestBill;
+        if (!b || b.items.length === 0) {
+          showToast("⚠️ আগে অন্তত একটি পণ্য ও পরিমাণ সিলেক্ট করুন।", "warn");
+          return;
+        }
+
+        const lines = b.items.map(
+          (it) => `• ${it.name} × ${it.qty} = ${formatTk(it.lineTotal)}`,
+        );
+
+        const text = [
+          "🌿 Henna By Emona — মেহেদি অর্ডার বিল",
+          ...lines,
+          "--------------------",
+          `মোট পণ্য: ${b.totalQty} টি`,
+          `সাবটোটাল: ${formatTk(b.subtotal)}`,
+          `ডেলিভারি চার্জ: ${b.totalQty >= 3 ? "ফ্রি (৳0)" : formatTk(b.deliveryCharge)}`,
+          `ফ্রি অফার: ${b.freeItemText}`,
+          `সর্বমোট বিল: ${formatTk(b.grandTotal)}`,
+          "📞 অর্ডার / WhatsApp: 01934552551 — Henna By Emona",
+        ].join("\n");
+
+        try {
+          await navigator.clipboard.writeText(text);
+          showToast("✅ WhatsApp বিল কপি হয়েছে!", "success");
+        } catch {
+          const ta = document.createElement("textarea");
+          ta.value = text;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand("copy");
+          document.body.removeChild(ta);
+          showToast("✅ WhatsApp বিল কপি হয়েছে!", "success");
+        }
+      }
+
+      addRow();
+      addRow();
+    </script>
+  </body>
+</html>
